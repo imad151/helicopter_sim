@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "miniheli"
+version = "0.1.0"
+description = "Nonlinear RC helicopter plant (15-state) for controller design"
+requires-python = ">=3.10"
+dependencies = ["numpy", "scipy"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["miniheli*"]
