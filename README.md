@@ -3,31 +3,29 @@
 Nonlinear 6-DoF rigid-body + rotorcraft force/moment build-up for a **generic RC-scale helicopter**.
 - 18-state plant (position, body velocity, attitude, body rates, main-rotor flapping angles and rates)
 - 4 control inputs (collective, longitudinal cyclic, lateral cyclic, pedal)
-- No controller included; you provide `u = controller(t, state)`.
+- No controller included; you provide `u = controller(t, state, params)`.
 
 ## Install
 ```bash
-pip install numpy scipy
-```
-
-## Quick run
-```bash
-python -m miniheli.examples.run_open_loop
+git clone https://github.com/imad151/helicopter_sim
+cd helicopter_sim
+pip install -e .
 ```
 
 ## Use as a plant for controller design
 
 ```python
-from miniheli import make_default_params, simulate
+from miniheli import default_heli_params, simulate
 
-p = make_default_params()
+p = default_heli_params()
 
-def my_controller(t, s):
+def my_controller(t, s, p):
     # s is a dict view of the current state
-    return dict(coll=0.55, lon=0.0, lat=0.0, ped=0.0)
+    return {"collective": 0.5, "cyclic_lon": 0.0, "cyclic_lat": 0.0, "ped": 0.0}
 
-t, X, logs = simulate(p, t_span=(0, 10), x0=None, controller=my_controller)
-# X is (N, 18) state array, logs includes forces/moments and solved inflow.
+result = simulate(p, tf=2.0, dt=0.002, controller=my_controller)
+# result.t is (N,), result.X is an (N, 18) state array.
+# result.logs holds forces and moments for every solver evaluation, so it is longer than N.
 ```
 
 ## State ordering (18)
