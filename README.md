@@ -3,7 +3,7 @@
 Nonlinear 6-DoF rigid-body + rotorcraft force/moment build-up for a **generic RC-scale helicopter**.
 - 18-state plant (position, body velocity, attitude, body rates, main-rotor flapping angles and rates)
 - 4 control inputs (collective, longitudinal cyclic, lateral cyclic, pedal)
-- No controller included; you provide `u = controller(t, state, params)`.
+- Bring your own controller, or start from the hover example. You provide `u = controller(t, state, params)`.
 
 ## Install
 ```bash
@@ -11,6 +11,13 @@ git clone https://github.com/imad151/helicopter_sim
 cd helicopter_sim
 pip install -e .
 ```
+
+## Quick run
+```bash
+pip install matplotlib
+python -m miniheli.examples.hover_controller
+```
+Climbs from 1 m to 5 m, holds position, and plots the result.
 
 ## Use as a plant for controller design
 
