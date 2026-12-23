@@ -3,7 +3,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from ..params import TailRotorParams
-from .inflow import solve_uniform_inflow
+from .inflow import solve_coupled_inflow
 
 
 @dataclass
@@ -55,11 +55,13 @@ def tail_rotor_forces_moments(
     # Tail rotor axis ~ +y, so axial component is v. In-plane is x-z.
     Vxz = np.hypot(u, w)
     mu = Vxz / (p.Omega * p.R + 1e-9)
-    lam_c = v / (p.Omega * p.R + 1e-9)
+    # Thrust is along +y, so moving along +y is a climb for this rotor
+    lam_w = -v / (p.Omega * p.R + 1e-9)
 
-    Ct_guess = max(0.0, _thrust_coeff(p, theta0, mu, lam_c))
-    lam_i = solve_uniform_inflow(Ct_guess, mu, lam_c)
-    lam = lam_c + lam_i
+    ct0 = _thrust_coeff(p, theta0, mu, 0.0)
+    ct_slope = ct0 - _thrust_coeff(p, theta0, mu, 1.0)
+    lam_i = solve_coupled_inflow(ct_slope, ct0, mu, lam_w)
+    lam = lam_i - lam_w
 
     Ct = _thrust_coeff(p, theta0, mu, lam)
     Ct = float(np.clip(Ct, -p.Ct_max, p.Ct_max))

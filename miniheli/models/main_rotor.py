@@ -3,7 +3,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from ..params import RotorParams
-from .inflow import solve_uniform_inflow
+from .inflow import solve_coupled_inflow
 
 
 @dataclass
@@ -74,13 +74,14 @@ def main_rotor_forces_moments(
     Vxy = np.hypot(u, v)
     mu = Vxy / (p.Omega * p.R + 1e-9)
 
-    # Inflow along rotor axis (assume rotor axis ~ body +z down).
-    lam_c = w / (p.Omega * p.R + 1e-9)
+    # Hub velocity along +z (down), normalized. Descending reduces the flow through the disc.
+    lam_w = w / (p.Omega * p.R + 1e-9)
 
-    # Uniform induced inflow lambda_i via momentum consistency
-    Ct_guess = max(0.0, _thrust_coeff(p, theta0, mu, lam_c))
-    lam_i = solve_uniform_inflow(Ct_guess, mu, lam_c)
-    lam = lam_c + lam_i
+    # Uniform induced inflow, consistent with the thrust it produces
+    ct0 = _thrust_coeff(p, theta0, mu, 0.0)
+    ct_slope = ct0 - _thrust_coeff(p, theta0, mu, 1.0)
+    lam_i = solve_coupled_inflow(ct_slope, ct0, mu, lam_w)
+    lam = lam_i - lam_w
 
     Ct = _thrust_coeff(p, theta0, mu, lam)
     Ct = max(Ct, 0.0)
