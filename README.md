@@ -1,7 +1,7 @@
 # miniheli_sim (Python)
 
 Nonlinear 6-DoF rigid-body + rotorcraft force/moment build-up for a **generic RC-scale helicopter**.
-- 15-state plant (position, body velocity, attitude, body rates, main-rotor flapping)
+- 18-state plant (position, body velocity, attitude, body rates, main-rotor flapping angles and rates)
 - 4 control inputs (collective, longitudinal cyclic, lateral cyclic, pedal)
 - No controller included; you provide `u = controller(t, state)`.
 
@@ -27,15 +27,16 @@ def my_controller(t, s):
     return dict(coll=0.55, lon=0.0, lat=0.0, ped=0.0)
 
 t, X, logs = simulate(p, t_span=(0, 10), x0=None, controller=my_controller)
-# X is (N, 15) state array, logs includes forces/moments and solved inflow.
+# X is (N, 18) state array, logs includes forces/moments and solved inflow.
 ```
 
-## State ordering (15)
+## State ordering (18)
 0..2: position NED [m] (x_n, y_e, z_d)  
 3..5: body velocity [m/s] (u, v, w)  
 6..8: Euler angles [rad] (phi, theta, psi)  
 9..11: body rates [rad/s] (p, q, r)  
-12..14: main-rotor flapping [rad] (beta0, beta1c, beta1s)
+12..14: main-rotor flapping [rad] (beta0, beta1c, beta1s)  
+15..17: main-rotor flapping rates [rad/s]
 
 Notes:
 - Body axes: x forward, y right, z down (standard aerospace NED body).
